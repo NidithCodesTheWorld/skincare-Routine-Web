@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlowSync | Your Smart Weather-Adaptive Skincare Companion</title>
+    <meta name="description" content="A personalized skincare routine planner for Gen Z & Millennials. Discover your skin type, get weather-adaptive routines, set sunscreen alarms, and browse top Indian skincare brands.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light-theme">
+    <!-- Background glow elements for rich aesthetics -->
+    <div class="glow-bg-1"></div>
+    <div class="glow-bg-2"></div>
+
+    <!-- Alarm Alert Overlay (Dynamic Modal) -->
+    <div id="alarm-modal" class="modal-overlay hidden">
+        <div class="modal-card alarm-alert-card">
+            <div class="alarm-icon-wrapper animate-pulse">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bell"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </div>
+            <h2 id="alarm-title">Skincare Alert!</h2>
+            <p id="alarm-message">Time to apply your sunscreen and protect your skin!</p>
+            <div class="alarm-instructions" id="alarm-instructions-content">
+                <!-- Dynamic based on step -->
+            </div>
+            <button id="alarm-dismiss-btn" class="btn btn-primary">Got It, Done!</button>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand-logo">
+                <span class="logo-icon">✨</span>
+                <span class="logo-text">GlowSync</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#dashboard" class="nav-link active" id="nav-dash-link">Dashboard</a>
+                <a href="#routine" class="nav-link" id="nav-routine-link">My Routine</a>
+                <a href="#brands" class="nav-link" id="nav-brands-link">Indian Brands</a>
+                <a href="#learn" class="nav-link" id="nav-learn-link">Skincare 101</a>
+            </nav>
+            <div class="header-actions">
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Dark/Light Mode">
+                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+                <!-- Retake Assessment Button -->
+                <button id="re-assess-btn" class="btn btn-outline btn-sm">Retake Skin Quiz</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- ONBOARDING / SKIN ASSESSMENT SECTION -->
+        <section id="onboarding-section" class="onboarding-container card-shadow">
+            <div class="onboarding-welcome">
+                <div class="welcome-badge">🌱 Welcome to GlowSync</div>
+                <h1>Let's design your perfect skincare routine</h1>
+                <p>Confused by CTM, serums, or sunscreens? Don't worry! Tell us about your skin, and we'll handle the science, track your habits, and adjust your routine based on the weather.</p>
+                <button id="start-quiz-btn" class="btn btn-primary btn-lg">Start Skin Analysis Quiz 🚀</button>
+            </div>
+
+            <!-- Interactive Quiz Steps -->
+            <div id="quiz-flow" class="quiz-flow hidden">
+                <div class="quiz-progress-bar">
+                    <div id="quiz-progress" class="quiz-progress-fill" style="width: 25%;"></div>
+                </div>
+                
+                <!-- Step 1: Skin Type Test -->
+                <div class="quiz-step" id="quiz-step-1">
+                    <span class="step-counter">Step 1 of 4</span>
+                    <h2>How does your skin feel in the afternoon (a few hours after washing)?</h2>
+                    <p class="quiz-instruction">Select the statement that matches your skin best.</p>
+                    <div class="quiz-options-grid">
+                        <button class="quiz-opt" data-type="skin-type" data-value="oily">
+                            <span class="opt-emoji">✨</span>
+                            <div class="opt-details">
+                                <h3>Very Oily / Shiny</h3>
+                                <p>My entire face looks greasy, especially on my forehead and nose. Pores are quite visible.</p>
+                            </div>
+                        </button>
+                        <button class="quiz-opt" data-type="skin-type" data-value="dry">
+                            <span class="opt-emoji">🌵</span>
+                            <div class="opt-details">
+                                <h3>Dry / Tight</h3>
+                                <p>My skin feels stretched, rough, or flaky. It occasionally gets itchy and looks dull.</p>
+                            </div>
+                        </button>
+                        <button class="quiz-opt" data-type="skin-type" data-value="combination">
+                            <span class="opt-emoji">🌓</span>
+                            <div class="opt-details">
+                                <h3>Combination</h3>
+                                <p>My forehead, nose, and chin (T-Zone) are oily, but my cheeks are normal or dry.</p>
+                            </div>
+                        </button>
+                        <button class="quiz-opt" data-type="skin-type" data-value="sensitive">
+                            <span class="opt-emoji">🥀</span>
+                            <div class="opt-details">
+                                <h3>Sensitive</h3>
+                                <p>My skin gets red easily, burns or stings when applying products, and breaks out in patches.</p>
+                            </div>
+                        </button>
+                        <button class="quiz-opt" data-type="skin-type" data-value="normal">
+                            <span class="opt-emoji">🌸</span>
+                            <div class="opt-details">
+                                <h3>Normal / Balanced</h3>
+                                <p>Neither oily nor dry. My skin feels comfortable, smooth, and rarely breaks out.</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Skin Tone Identification -->
+                <div class="quiz-step hidden" id="quiz-step-2">
+                    <span class="step-counter">Step 2 of 4</span>
+                    <h2>What is your approximate Skin Tone?</h2>
+                    <p class="quiz-instruction">This helps tailor SPF guidelines and sunscreen whitecast recommendations.</p>
+                    <div class="tone-selectors-grid">
+                        <button class="tone-opt" data-type="skin-tone" data-value="fair" style="--tone-color: #F6D6C2;">
+                            <div class="tone-preview"></div>
+                            <h3>Fair / Light</h3>
+                            <p>Burns easily in the sun, rarely tans</p>
+                        </button>
+                        <button class="tone-opt" data-type="skin-tone" data-value="medium" style="--tone-color: #E6B594;">
+                            <div class="tone-preview"></div>
+                            <h3>Medium / Tan</h3>
+                            <p>Tans gradually, sometimes burns</p>
+                        </button>
+                        <button class="tone-opt" data-type="skin-tone" data-value="olive" style="--tone-color: #C39872;">
+                            <div class="tone-preview"></div>
+                            <h3>Olive / Wheatish</h3>
+                            <p>Tans easily, rarely burns</p>
+                        </button>
+                        <button class="tone-opt" data-type="skin-tone" data-value="deep" style="--tone-color: #8D5C3D;">
+                            <div class="tone-preview"></div>
+                            <h3>Deep / Dark</h3>
+                            <p>Tans deeply, almost never burns</p>
+                        </button>
+                    </div>
+                    <div class="quiz-nav">
+                        <button class="btn btn-secondary" id="quiz-back-1">Back</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Main Concerns -->
+                <div class="quiz-step hidden" id="quiz-step-3">
+                    <span class="step-counter">Step 3 of 4</span>
+                    <h2>Select your primary skin concerns</h2>
+                    <p class="quiz-instruction">Select all that apply to help choose your serums.</p>
+                    <div class="concern-options-grid">
+                        <label class="concern-opt">
+                            <input type="checkbox" name="skin-concern" value="acne">
+                            <span class="checkbox-custom"></span>
+                            <div class="concern-text">
+                                <h3>Acne & Breakouts</h3>
+                                <p>Pimples, blackheads, clogged pores</p>
+                            </div>
+                        </label>
+                        <label class="concern-opt">
+                            <input type="checkbox" name="skin-concern" value="dullness">
+                            <span class="checkbox-custom"></span>
+                            <div class="concern-text">
+                                <h3>Dullness & Tired Skin</h3>
+                                <p>Lacks natural radiance or glow</p>
+                            </div>
+                        </label>
+                        <label class="concern-opt">
+                            <input type="checkbox" name="skin-concern" value="pigmentation">
+                            <span class="checkbox-custom"></span>
+                            <div class="concern-text">
+                                <h3>Dark Spots & Pigmentation</h3>
+                                <p>Sun damage, acne scars, uneven tone</p>
+                            </div>
+                        </label>
+                        <label class="concern-opt">
+                            <input type="checkbox" name="skin-concern" value="dryness">
+                            <span class="checkbox-custom"></span>
+                            <div class="concern-text">
+                                <h3>Dehydration / Flakiness</h3>
+                                <p>Needs serious barrier repair and moisture</p>
+                            </div>
+                        </label>
+                        <label class="concern-opt">
+                            <input type="checkbox" name="skin-concern" value="oiliness">
+                            <span class="checkbox-custom"></span>
+                            <div class="concern-text">
+                                <h3>Excess Sebum Control</h3>
+                                <p>Wants a clean, matte finish all day</p>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="quiz-nav">
+                        <button class="btn btn-secondary" id="quiz-back-2">Back</button>
+                        <button class="btn btn-primary" id="quiz-next-3">Continue</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Gender & Age (For relatable messaging) -->
+                <div class="quiz-step hidden" id="quiz-step-4">
+                    <span class="step-counter">Step 4 of 4</span>
+                    <h2>A bit about you!</h2>
+                    <p class="quiz-instruction">We optimize recommendations based on your profile.</p>
+                    <div class="form-group-row">
+                        <div class="form-control">
+                            <label>Gender Profile</label>
+                            <div class="gender-grid">
+                                <button class="gender-opt" data-value="male">Men</button>
+                                <button class="gender-opt" data-value="female">Women</button>
+                                <button class="gender-opt" data-value="unisex">Unisex / Neutral</button>
+                            </div>
+                        </div>
+                        <div class="form-control">
+                            <label for="age-select">Your Age</label>
+                            <select id="age-select" class="styled-select">
+                                <option value="15-19">Teenager (15 - 19)</option>
+                                <option value="20-25" selected>Young Adult (20 - 25)</option>
+                                <option value="26-30">Millennial (26 - 30)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="quiz-nav">
+                        <button class="btn btn-secondary" id="quiz-back-3">Back</button>
+                        <button class="btn btn-success" id="quiz-finish-btn">Get My Skin Recipe ✨</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD CONTAINER (Visible after Onboarding) -->
+        <div id="dashboard-container" class="dashboard-grid hidden">
+            
+            <!-- LEFT COLUMN: Profile and Weather Controller -->
+            <div class="dashboard-sidebar">
+                
+                <!-- Skin Profile Summary Card -->
+                <div class="sidebar-card skin-profile-card">
+                    <div class="profile-header">
+                        <div class="avatar-circle" id="user-avatar">✨</div>
+                        <div>
+                            <h3 id="profile-name">Hey Skin Bestie!</h3>
+                            <span class="profile-badge" id="profile-tag-age">20-25 yrs</span>
+                        </div>
+                    </div>
+                    <hr class="card-divider">
+                    <div class="skin-attributes">
+                        <div class="attr-item">
+                            <span class="attr-label">Skin Type:</span>
+                            <span class="attr-val highlight-val" id="profile-skin-type">Combination</span>
+                        </div>
+                        <div class="attr-item">
+                            <span class="attr-label">Skin Tone:</span>
+                            <span class="attr-val" id="profile-skin-tone">Olive</span>
+                        </div>
+                        <div class="attr-item">
+                            <span class="attr-label">Concerns:</span>
+                            <span class="attr-val" id="profile-concerns">Acne, Dullness</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weather Adaptive Engine Control -->
+                <div class="sidebar-card weather-card">
+                    <div class="card-header-icon">
+                        <span class="weather-icon-live">🌡️</span>
+                        <h3>Climate Sync</h3>
+                    </div>
+                    <p class="section-desc">Weather changes your skin behavior! Simulating dynamic conditions to auto-adjust your creams & sunscreen routines:</p>
+                    
+                    <div class="weather-selector-grid">
+                        <button class="weather-btn active" data-weather="humid-hot">
+                            <span class="weather-btn-icon">🥵🌧️</span>
+                            <div class="weather-btn-info">
+                                <h4>Humid & Hot</h4>
+                                <p>Monsoon/Coastal</p>
+                            </div>
+                        </button>
+                        <button class="weather-btn" data-weather="dry-hot">
+                            <span class="weather-btn-icon">☀️🌵</span>
+                            <div class="weather-btn-info">
+                                <h4>Dry & Hot</h4>
+                                <p>Summer Heatwaves</p>
+                            </div>
+                        </button>
+                        <button class="weather-btn" data-weather="cold-dry">
+                            <span class="weather-btn-icon">❄️💨</span>
+                            <div class="weather-btn-info">
+                                <h4>Cold & Dry</h4>
+                                <p>Winter Chill</p>
+                            </div>
+                        </button>
+                        <button class="weather-btn" data-weather="normal-temperate">
+                            <span class="weather-btn-icon">⛅🍃</span>
+                            <div class="weather-btn-info">
+                                <h4>Temperate</h4>
+                                <p>Mild & Pleasant</p>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="weather-alert-box" id="weather-skincare-advice">
+                        <!-- Dynamic notification text -->
+                    </div>
+                </div>
+
+                <!-- Alarms and Reminders Panel -->
+                <div class="sidebar-card alarms-card">
+                    <div class="card-header-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-clock"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <h3>Skincare Alarms</h3>
+                    </div>
+                    <p class="section-desc">Set custom daily alarms. You'll hear a pleasant chime and see visual instructions when it's time to do your routines!</p>
+                    
+                    <div class="alarm-list">
+                        <!-- AM Routine Alarm -->
+                        <div class="alarm-item">
+                            <div class="alarm-details">
+                                <span class="alarm-tag tag-am">AM Routine</span>
+                                <input type="time" class="alarm-time-input" id="alarm-am-time" value="08:00">
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="alarm-am-toggle" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        
+                        <!-- PM Routine Alarm -->
+                        <div class="alarm-item">
+                            <div class="alarm-details">
+                                <span class="alarm-tag tag-pm">PM Routine</span>
+                                <input type="time" class="alarm-time-input" id="alarm-pm-time" value="21:30">
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="alarm-pm-toggle" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        
+                        <!-- Sunscreen Reapplication Tracker and Alarms -->
+                        <div class="alarm-item sunscreen-reapply-container">
+                            <div class="alarm-details">
+                                <span class="alarm-tag tag-sun">Sunscreen Reapply</span>
+                                <div class="sunscreen-alarm-times">
+                                    <input type="time" class="alarm-time-input" id="alarm-sun1-time" value="11:30">
+                                    <input type="time" class="alarm-time-input" id="alarm-sun2-time" value="14:30">
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="alarm-sun-toggle" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Sunscreen Tracker Card -->
+                    <div class="sun-tracker-widget">
+                        <div class="tracker-header">
+                            <span>☀️ Daily SPF Log</span>
+                            <span id="spf-count" class="spf-count-badge">0 / 3 Done</span>
+                        </div>
+                        <div class="spf-dots-row" id="spf-dots">
+                            <div class="spf-dot" data-index="1"></div>
+                            <div class="spf-dot" data-index="2"></div>
+                            <div class="spf-dot" data-index="3"></div>
+                        </div>
+                        <button class="btn btn-outline btn-sm btn-block" id="log-spf-btn">Log Sunscreen Reapplication</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: Interactive Routine & Brands -->
+            <div class="dashboard-main-area">
+                
+                <!-- TAB CONTENT NAVIGATION -->
+                <div class="section-tabs">
+                    <button class="tab-btn active" data-tab="tab-routine">Daily Skincare Routine</button>
+                    <button class="tab-btn" data-tab="tab-brands">Indian Brand Selector</button>
+                    <button class="tab-btn" data-tab="tab-learn">Skincare 101 Education</button>
+                </div>
+
+                <!-- TAB: ROUTINE -->
+                <div id="tab-routine" class="tab-panel active">
+                    <div class="panel-header">
+                        <h2>Your Weather-Adaptive Routine</h2>
+                        <span class="routine-meta-info" id="routine-status-desc">Customized for Oily skin on a Humid day</span>
+                    </div>
+
+                    <div class="routine-timeline-container">
+                        <!-- AM Routine Block -->
+                        <div class="routine-block block-am">
+                            <div class="block-header">
+                                <div class="icon-title">
+                                    <span class="time-emoji">☀️</span>
+                                    <div>
+                                        <h3>Morning (AM) Routine</h3>
+                                        <p class="sub-desc">Protective, lightweight, hydrating</p>
+                                    </div>
+                                </div>
+                                <span class="step-count-pill" id="am-step-count">3 Steps</span>
+                            </div>
+                            <div class="steps-list" id="am-steps-container">
+                                <!-- Dynamic AM Steps inject here -->
+                            </div>
+                        </div>
+
+                        <!-- PM Routine Block -->
+                        <div class="routine-block block-pm">
+                            <div class="block-header">
+                                <div class="icon-title">
+                                    <span class="time-emoji">🌙</span>
+                                    <div>
+                                        <h3>Night (PM) Routine</h3>
+                                        <p class="sub-desc">Repairing, nourishing, deep renewal</p>
+                                    </div>
+                                </div>
+                                <span class="step-count-pill" id="pm-step-count">3 Steps</span>
+                            </div>
+                            <div class="steps-list" id="pm-steps-container">
+                                <!-- Dynamic PM Steps inject here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: BRANDS -->
+                <div id="tab-brands" class="tab-panel">
+                    <div class="panel-header">
+                        <h2>Indian Brand Directory</h2>
+                        <p>Gen Z & Millennial favorites featuring clean ingredients, affordable price tags, and high efficacy. Support Indian brands while achieving healthy skin!</p>
+                    </div>
+
+                    <!-- Brand Filters -->
+                    <div class="brand-filter-bar">
+                        <button class="filter-btn active" data-filter="all">All Brands</button>
+                        <button class="filter-btn" data-filter="minimalist">Minimalist</button>
+                        <button class="filter-btn" data-filter="dotkey">Dot & Key</button>
+                        <button class="filter-btn" data-filter="mamaearth">Mamaearth</button>
+                    </div>
+
+                    <div class="brand-cards-grid" id="brand-directory-grid">
+                        <!-- Dynamic brand recommendations based on skin type -->
+                    </div>
+                </div>
+
+                <!-- TAB: SKINCARE 101 -->
+                <div id="tab-learn" class="tab-panel">
+                    <div class="panel-header">
+                        <h2>Skincare 101: Simple Beginners Guide</h2>
+                        <p>No complex chemistry degrees required. Let's break down the basics of CTM, Serums, and Sunscreen like you're talking to a friend!</p>
+                    </div>
+
+                    <div class="education-grid">
+                        <!-- CTM Explained -->
+                        <div class="edu-card">
+                            <span class="edu-icon">🧼</span>
+                            <h3>What on Earth is CTM?</h3>
+                            <p><strong>C</strong>leanse. <strong>T</strong>one. <strong>M</strong>oisturize. The core holy trinity of skincare.</p>
+                            <ul>
+                                <li><strong>Cleansing:</strong> Washes away sweat, dirt, dead skin, and excess oil. Do it twice a day.</li>
+                                <li><strong>Toning:</strong> Preps and hydrates. Think of skin like a sponge: a damp sponge absorbs creams much better than a dry one!</li>
+                                <li><strong>Moisturizing:</strong> Locks in moisture so it doesn't escape. Essential even if your skin is oily!</li>
+                            </ul>
+                        </div>
+
+                        <!-- Serum Guide -->
+                        <div class="edu-card">
+                            <span class="edu-icon">🧪</span>
+                            <h3>How to Choose a Serum</h3>
+                            <p>Serums are concentrated liquid nutrients targeting specific concerns like acne, spots, or dry patches.</p>
+                            <div class="ingredient-guide-list">
+                                <div class="ing-item">
+                                    <strong>Salicylic Acid (BHA):</strong> Deep cleans pores. The holy grail for acne & blackheads.
+                                </div>
+                                <div class="ing-item">
+                                    <strong>Niacinamide (Vitamin B3):</strong> Regulates oil production, fades acne marks, and shrinks pores.
+                                </div>
+                                <div class="ing-item">
+                                    <strong>Hyaluronic Acid:</strong> A magnet for water. Instantly plumps and hydrates dry skin.
+                                </div>
+                                <div class="ing-item">
+                                    <strong>Vitamin C:</strong> A powerful antioxidant that brightens skin tone and fights sun damage.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- How to Apply Everything -->
+                        <div class="edu-card full-width-card">
+                            <span class="edu-icon">🖐️</span>
+                            <h3>Application Manual: How to Apply Like a Pro</h3>
+                            
+                            <div class="manual-flex">
+                                <div class="manual-step-item">
+                                    <div class="manual-num">1</div>
+                                    <h4>Face Wash / Cleanser</h4>
+                                    <p>Squeeze a dime-sized amount. Rub in wet hands to create lather. Message onto wet face in circular motions for **60 seconds**. Wash off with lukewarm water. Pat dry—never rub!</p>
+                                </div>
+                                
+                                <div class="manual-step-item">
+                                    <div class="manual-num">2</div>
+                                    <h4>Toner / Mist</h4>
+                                    <p>Either mist it directly onto your face or pour 3-4 drops into your palm and gently tap it onto your damp skin. Avoid cotton pads to save product and prevent micro-abrasion!</p>
+                                </div>
+
+                                <div class="manual-step-item">
+                                    <div class="manual-num">3</div>
+                                    <h4>Serums</h4>
+                                    <p>Apply 2-3 drops directly to your face (don't touch the dropper to your skin to keep it bacteria-free!). Pat gently with fingertips. Do NOT rub forcefully. Let it absorb for 1 minute.</p>
+                                </div>
+
+                                <div class="manual-step-item">
+                                    <div class="manual-num">4</div>
+                                    <h4>Moisturizer / Cream</h4>
+                                    <p>Take a pea-sized amount. Dot it on your forehead, cheeks, nose, and chin. Massage in upward, outward circles. Don't forget your neck!</p>
+                                </div>
+
+                                <div class="manual-step-item">
+                                    <div class="manual-num">5</div>
+                                    <h4>Sunscreen</h4>
+                                    <p>Apply the **2-Finger Rule**: Draw two lines of sunscreen along your index and middle fingers. This is the exact amount needed for full face & neck protection. Apply 15 mins before sun exposure. Reapply every 3-4 hours!</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Retinols and Actives warning -->
+                        <div class="alert-box-warning">
+                            <strong>⚠️ Active Ingredient Safety Rules:</strong> Never mix Vitamin C with Retinol at the same time. Use Vitamin C in the morning (for antioxidant boost) and Retinols/Exfoliating Acids at night. ALWAYS wear sunscreen the next day!
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="app-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 GlowSync. All recommendations are educational. Check with a dermatologist if you have severe skin conditions.</p>
+            <div class="affiliate-disclosure">
+                Disclaimer: Product links include demo affiliate tags. Purchasing supports our skin education platform.
+            </div>
+        </div>
+    </footer>
+
+    <!-- App Logic Script -->
+    <script src="app.js"></script>
+</body>
+</html>
